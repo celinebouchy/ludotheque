@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#11110f" />
+    <meta
+      name="description"
+      content="Garde une trace des jeux à découvrir et des prochaines sorties."
+    />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+    <title>Checkpoint — Ma ludothèque</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Checkpoint, accueil">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>checkpoint<span class="brand-period">.</span></span>
+        </a>
+
+        <div class="sidebar-label">TA COLLECTION</div>
+        <nav class="navigation" aria-label="Navigation principale">
+          <button class="nav-link active" data-view="backlog" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">▤</span>
+            <span>Ma collection</span>
+            <span class="nav-count" id="collection-count">0</span>
+          </button>
+          <button class="nav-link" data-view="wishlist">
+            <span class="nav-icon" aria-hidden="true">♡</span>
+            <span>Ma wishlist</span>
+            <span class="nav-count" id="wishlist-count">0</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-icon" aria-hidden="true">✦</span>
+            <p>Un jeu à la fois.<br />Le backlog peut attendre.</p>
+          </div>
+          <div class="local-note"><span></span> Sauvegardé sur cet appareil</div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumb">TON ESPACE <span>/</span> <b id="breadcrumb-current">COLLECTION</b></div>
+          <button class="avatar" aria-label="Profil">J</button>
+        </header>
+
+        <section class="page-intro">
+          <div>
+            <p class="eyebrow" id="page-eyebrow">TON PROCHAIN GRAND VOYAGE</p>
+            <h1 id="page-title">Ma collection<span class="title-dot">.</span></h1>
+            <p class="intro-copy" id="page-description">Tous tes jeux, et celui auquel tu joueras ensuite.</p>
+          </div>
+          <button class="primary-button" id="add-game-button">
+            <span aria-hidden="true">＋</span> Ajouter un jeu
+          </button>
+        </section>
+
+        <section class="stats-grid" aria-label="Résumé de ta collection">
+          <article class="stat-card">
+            <div class="stat-top"><span>À DÉCOUVRIR</span><span class="stat-icon purple">▤</span></div>
+            <div class="stat-value" id="stat-backlog">0</div>
+            <div class="stat-caption">jeux dans ta collection</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>EN COURS</span><span class="stat-icon orange">◷</span></div>
+            <div class="stat-value" id="stat-playing">0</div>
+            <div class="stat-caption">aventures en cours</div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-top"><span>À VENIR</span><span class="stat-icon green">↗</span></div>
+            <div class="stat-value" id="stat-upcoming">0</div>
+            <div class="stat-caption">sorties dans ta wishlist</div>
+          </article>
+        </section>
+
+        <section class="library-section">
+          <div class="section-heading">
+            <div>
+              <h2 id="list-title">Ton backlog <span class="heading-count" id="list-count">0</span></h2>
+              <p id="list-subtitle">La prochaine aventure est peut-être ici.</p>
+            </div>
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <input id="search-input" type="search" placeholder="Rechercher un jeu..." autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="filter-row" id="filter-row" aria-label="Filtrer par statut">
+            <button class="filter-chip selected" data-filter="all">Tous</button>
+            <button class="filter-chip" data-filter="À commencer">À commencer</button>
+            <button class="filter-chip" data-filter="En cours">En cours</button>
+            <button class="filter-chip" data-filter="Terminé">Terminés</button>
+          </div>
+
+          <div class="game-list" id="game-list" aria-live="polite"></div>
+          <div class="empty-state" id="empty-state">
+            <div class="empty-art" aria-hidden="true"><span>✦</span><i></i><b></b></div>
+            <h3 id="empty-title">Ton aventure commence ici</h3>
+            <p id="empty-copy">Ajoute les jeux que tu veux découvrir et compose ton backlog à ton rythme.</p>
+            <button class="secondary-button" id="empty-add-button">＋ Ajouter mon premier jeu</button>
+          </div>
+        </section>
+        <footer class="footer">FAIT POUR LES JOUEURS, PAS POUR LES STATS <span>✦</span></footer>
+      </main>
+    </div>
+
+    <dialog class="game-dialog" id="game-dialog">
+      <form id="game-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">UNE NOUVELLE AVENTURE</p>
+            <h2 id="dialog-title">Ajouter un jeu</h2>
+          </div>
+          <button class="icon-button" type="button" id="close-dialog" aria-label="Fermer">×</button>
+        </div>
+        <input type="hidden" id="game-id" />
+        <label class="field-label" for="game-name">Nom du jeu <span>*</span></label>
+        <input class="form-input" id="game-name" name="name" required maxlength="80" placeholder="Ex. The Legend of Zelda" />
+        <div class="form-row">
+          <div class="form-field">
+            <label class="field-label" for="game-platform">Plateforme</label>
+            <select class="form-input" id="game-platform" name="platform">
+              <option value="">Choisir...</option>
+              <option>PC</option><option>PlayStation 5</option><option>PlayStation 4</option>
+              <option>Xbox Series X|S</option><option>Xbox One</option><option>Nintendo Switch</option>
+              <option>Nintendo Switch 2</option><option>Mobile</option><option>Autre</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="game-list-type">Dans ma...</label>
+            <select class="form-input" id="game-list-type" name="listType">
+              <option value="backlog">Collection</option>
+              <option value="wishlist">Wishlist</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="field-label" for="game-status">Statut</label>
+            <select class="form-input" id="game-status" name="status">
+              <option>À commencer</option><option>En cours</option><option>Terminé</option><option>Abandonné</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="game-release">Date de sortie</label>
+            <input class="form-input" id="game-release" name="releaseDate" type="date" />
+          </div>
+        </div>
+        <label class="field-label" for="game-notes">Notes <span class="optional">(facultatif)</span></label>
+        <textarea class="form-input notes-input" id="game-notes" name="notes" rows="3" maxlength="240" placeholder="Pourquoi ce jeu t'intéresse ?"></textarea>
+        <div class="dialog-actions">
+          <button class="text-button hidden" type="button" id="delete-game-button">Supprimer</button>
+          <button class="secondary-button" type="button" id="cancel-dialog">Annuler</button>
+          <button class="primary-button" type="submit">Enregistrer <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
